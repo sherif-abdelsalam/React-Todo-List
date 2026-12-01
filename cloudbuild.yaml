@@ -1,0 +1,31 @@
+substitutions:
+  _LOCATION: europe-west1
+  _REPOSITORY: apps
+  _IMAGE: service2
+
+steps:
+  - id: build-node-app
+    name: node:18
+    entrypoint: sh
+    args:
+      - -ec
+      - |
+        npm ci
+        npm run build --if-present
+
+  - id: build-docker-image
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - '${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_IMAGE}:$COMMIT_SHA'
+      - -t
+      - '${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_IMAGE}:latest'
+      - .
+
+images:
+  - '${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_IMAGE}:$COMMIT_SHA'
+  - '${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_IMAGE}:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
